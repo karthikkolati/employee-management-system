@@ -1,4 +1,5 @@
 package com.ems.employee_management_system;
+
 import org.springframework.web.bind.annotation.PutMapping;
 
 import com.ems.employee_management_system.dto.EmployeeRequestDTO;
@@ -18,46 +19,46 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/employees")
 public class EmployeeController {
 
-    private final EmployeeService employeeService;
+	private final EmployeeService employeeService;
 
-    public EmployeeController(EmployeeService employeeService) {
-        this.employeeService = employeeService;
-    }
+	public EmployeeController(EmployeeService employeeService) {
+		this.employeeService = employeeService;
+	}
 
-    // Add employee
-    @PostMapping
-    public ResponseEntity<EmployeeResponseDTO> addEmployee(
-            @Valid @RequestBody EmployeeRequestDTO dto) {
+	// Add employee
+	@PostMapping
+	public ResponseEntity<EmployeeResponseDTO> addEmployee(@Valid @RequestBody EmployeeRequestDTO dto) {
 
-        EmployeeResponseDTO response = employeeService.saveEmployee(dto);
+		EmployeeResponseDTO response = employeeService.saveEmployee(dto);
 
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
-    }
+		return new ResponseEntity<>(response, HttpStatus.CREATED);
+	}
 
-    // Get all employees
-    @GetMapping
-    public List<EmployeeResponseDTO> getAllEmployees() {
-        return employeeService.getAllEmployees();
-    }
+	// Get all employees
+	@GetMapping
+	public List<EmployeeResponseDTO> getAllEmployees() {
+		return employeeService.getAllEmployees();
+	}
 
-    // Get employee by ID
-    @GetMapping("/{id}")
-    public EmployeeResponseDTO getEmployeeById(
-            @PathVariable Integer id) {
+	// Get employee by ID
+	@GetMapping("/{id}")
+	public EmployeeResponseDTO getEmployeeById(@PathVariable Integer id) {
 
-        return employeeService.getEmployeeById(id);
-    }
+		return employeeService.getEmployeeById(id);
+	}
 
-    // Delete employee
-    @DeleteMapping("/{id}")
-    public String deleteEmployee(@PathVariable Integer id) {
-        employeeService.deleteEmployee(id);
-        return "Employee deleted successfully";
-    }
-    
-    @PutMapping("/{id}")
-    public Employee updateEmployee(@PathVariable Integer id,
-                                   @Valid @RequestBody Employee employee) {
-        return employeeService.updateEmployee(id, employee);
-    }
+	// Delete employee
+	@DeleteMapping("/{id}")
+	public ResponseEntity<String> deleteEmployee(@PathVariable Integer id) {
+
+		employeeService.deleteEmployee(id);
+
+		return ResponseEntity.ok("Employee deleted successfully");
+	}
+
+	@PutMapping("/{id}")
+	public EmployeeResponseDTO updateEmployee(@PathVariable Integer id, @Valid @RequestBody EmployeeRequestDTO dto) {
+
+		return employeeService.updateEmployee(id, dto);
+	}
 }

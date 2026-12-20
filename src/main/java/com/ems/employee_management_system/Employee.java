@@ -1,12 +1,14 @@
 
 package com.ems.employee_management_system;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Positive;
 
@@ -22,6 +24,7 @@ public class Employee {
 
     @NotBlank(message = "Email cannot be empty")
     @Email(message = "Please enter a valid email")
+    @Column(unique = true)
     private String email;
 
     @NotBlank(message = "Department cannot be empty")
@@ -30,16 +33,15 @@ public class Employee {
     @NotBlank(message = "Designation cannot be empty")
     private String designation;
 
+    @NotNull(message = "Salary is required")
     @Positive(message = "Salary must be greater than zero")
-    private double salary;
+    private Double salary;
 
     public Employee() {
-        super();
     }
 
     public Employee(Integer id, String name, String email,
-                    String department, String designation, double salary) {
-        super();
+                    String department, String designation, Double salary) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -52,7 +54,7 @@ public class Employee {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -88,11 +90,11 @@ public class Employee {
         this.designation = designation;
     }
 
-    public double getSalary() {
+    public Double getSalary() {
         return salary;
     }
 
-    public void setSalary(double salary) {
+    public void setSalary(Double salary) {
         this.salary = salary;
     }
 

@@ -2,6 +2,7 @@
 package com.ems.employee_management_system;
 
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.ems.employee_management_system.dto.EmployeeRequestDTO;
@@ -17,98 +18,92 @@ public class EmployeeService {
 	}
 
 	// Add employee
-	public Employee saveEmployee(Employee employee) {
+	public EmployeeResponseDTO saveEmployee(EmployeeRequestDTO dto) {
 
-		if (employeeRepository.existsByEmail(employee.getEmail())) {
+		if (employeeRepository.existsByEmail(dto.getEmail())) {
 			throw new DuplicateEmailException("Email already exists!");
 		}
 
-		return employeeRepository.save(employee);
+		Employee employee = convertToEntity(dto);
+
+		Employee savedEmployee = employeeRepository.save(employee);
+
+		return convertToDTO(savedEmployee);
 	}
 
 	// Get all employees
 	public List<EmployeeResponseDTO> getAllEmployees() {
 
-	    List<Employee> employees = employeeRepository.findAll();
+		List<Employee> employees = employeeRepository.findAll();
 
-	    return employees.stream()
-	            .map(this::convertToDTO)
-	            .toList();
+		return employees.stream().map(this::convertToDTO).toList();
 	}
 
+	// Get employee by ID
 	public EmployeeResponseDTO getEmployeeById(Integer id) {
 
-	    Employee employee = employeeRepository.findById(id)
-	        .orElseThrow(() ->
-	            new EmployeeNotFoundException(
-	                "Employee not found with ID: " + id
-	            ));
+		Employee employee = employeeRepository.findById(id)
+				.orElseThrow(() -> new EmployeeNotFoundException("Employee not found with ID: " + id));
 
-	    return convertToDTO(employee);
+		return convertToDTO(employee);
+	}
+
+	// Update employee
+	public EmployeeResponseDTO updateEmployee(Integer id, EmployeeRequestDTO dto) {
+
+		Employee existingEmployee = employeeRepository.findById(id)
+				.orElseThrow(() -> new EmployeeNotFoundException("Employee not found with ID: " + id));
+
+		if (employeeRepository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+			throw new DuplicateEmailException("Email already exists!");
+		}
+
+		existingEmployee.setName(dto.getName());
+		existingEmployee.setEmail(dto.getEmail());
+		existingEmployee.setDepartment(dto.getDepartment());
+		existingEmployee.setDesignation(dto.getDesignation());
+		existingEmployee.setSalary(dto.getSalary());
+
+		Employee updatedEmployee = employeeRepository.save(existingEmployee);
+
+		return convertToDTO(updatedEmployee);
 	}
 
 	// Delete employee
 	public void deleteEmployee(Integer id) {
-		employeeRepository.deleteById(id);
+
+		Employee employee = employeeRepository.findById(id)
+				.orElseThrow(() -> new EmployeeNotFoundException("Employee not found with ID: " + id));
+
+		employeeRepository.delete(employee);
 	}
 
-	// Update employee
-	public Employee updateEmployee(Integer id, Employee newEmployee) {
-
-	    Employee existingEmployee = employeeRepository.findById(id)
-	            .orElseThrow(() -> new EmployeeNotFoundException(
-	                    "Employee not found with ID: " + id));
-
-	    if (employeeRepository.existsByEmailAndIdNot(newEmployee.getEmail(), id)) {
-	        throw new DuplicateEmailException("Email already exists!");
-	    }
-
-	    existingEmployee.setName(newEmployee.getName());
-	    existingEmployee.setEmail(newEmployee.getEmail());
-	    existingEmployee.setDepartment(newEmployee.getDepartment());
-	    existingEmployee.setDesignation(newEmployee.getDesignation());
-	    existingEmployee.setSalary(newEmployee.getSalary());
-
-	    return employeeRepository.save(existingEmployee);
-	}
-	
+	// Convert DTO to Entity
 	private Employee convertToEntity(EmployeeRequestDTO dto) {
 
-	    Employee employee = new Employee();
+		Employee employee = new Employee();
 
-	    employee.setName(dto.getName());
-	    employee.setEmail(dto.getEmail());
-	    employee.setDepartment(dto.getDepartment());
-	    employee.setDesignation(dto.getDesignation());
-	    employee.setSalary(dto.getSalary());
+		employee.setName(dto.getName());
+		employee.setEmail(dto.getEmail());
+		employee.setDepartment(dto.getDepartment());
+		employee.setDesignation(dto.getDesignation());
+		employee.setSalary(dto.getSalary());
 
-	    return employee;
+		return employee;
 	}
-	
+
+	// Convert Entity to DTO
 	private EmployeeResponseDTO convertToDTO(Employee employee) {
 
-	    EmployeeResponseDTO dto = new EmployeeResponseDTO();
+		EmployeeResponseDTO dto = new EmployeeResponseDTO();
 
-	    dto.setId(employee.getId());
-	    dto.setName(employee.getName());
-	    dto.setEmail(employee.getEmail());
-	    dto.setDepartment(employee.getDepartment());
-	    dto.setDesignation(employee.getDesignation());
-	    dto.setSalary(employee.getSalary());
+		dto.setId(employee.getId());
+		dto.setName(employee.getName());
+		dto.setEmail(employee.getEmail());
+		dto.setDepartment(employee.getDepartment());
+		dto.setDesignation(employee.getDesignation());
+		dto.setSalary(employee.getSalary());
 
-	    return dto;
-	}
-	
-	public EmployeeResponseDTO saveEmployee(EmployeeRequestDTO dto) {
-
-	    Employee employee = convertToEntity(dto);
-
-	    if (employeeRepository.existsByEmail(employee.getEmail())) {
-	        throw new DuplicateEmailException("Email already exists!");
-	    }
-
-	    Employee savedEmployee = employeeRepository.save(employee);
-
-	    return convertToDTO(savedEmployee);
+		return dto;
 	}
 }
